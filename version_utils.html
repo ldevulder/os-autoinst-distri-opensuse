@@ -37,6 +37,7 @@
       <li><a href="#is_opensuse">is_opensuse</a></li>
       <li><a href="#is_sle">is_sle</a></li>
       <li><a href="#is_sled">is_sled</a></li>
+      <li><a href="#is_sle_nvidia">is_sle_nvidia</a></li>
       <li><a href="#is_transactional">is_transactional</a></li>
       <li><a href="#is_sles4migration">is_sles4migration</a></li>
       <li><a href="#is_sles4sap">is_sles4sap</a></li>
@@ -82,7 +83,12 @@
       <li><a href="#is_quarterly_iso">is_quarterly_iso</a></li>
       <li><a href="#get_version_id">get_version_id</a></li>
       <li><a href="#has_selinux_by_default">has_selinux_by_default</a></li>
+      <li><a href="#has_selinux">has_selinux</a></li>
+      <li><a href="#has_yast_by_default">has_yast_by_default</a></li>
+      <li><a href="#has_yast">has_yast</a></li>
       <li><a href="#is_agama">is_agama</a></li>
+      <li><a href="#is_headless_installation">is_headless_installation</a></li>
+      <li><a href="#is_ltss">is_ltss</a></li>
     </ul>
   </li>
 </ul><h1>lib/version_utils.pm</h1>
@@ -181,6 +187,10 @@
 
 <p>Check if distribution is SLED</p>
 
+<h2 id="is_sle_nvidia">is_sle_nvidia</h2>
+
+<p>Returns true if called on SLES for NVIDIA</p>
+
 <h2 id="is_transactional">is_transactional</h2>
 
 <p>Returns true if called on a transactional server</p>
@@ -207,7 +217,7 @@
 
 <h2 id="is_wsl">is_wsl</h2>
 
-<p>Returns true if called on a wsl build</p>
+<p>Returns true if called on a wsl build, which is identified by its flavor.</p>
 
 <h2 id="is_dualboot">is_dualboot</h2>
 
@@ -219,7 +229,7 @@
 
 <h2 id="is_staging">is_staging</h2>
 
-<p>Returns true if called in staging</p>
+<p>Returns true if called in staging, checks for a particular staging if argument is passed</p>
 
 <h2 id="is_storage_ng">is_storage_ng</h2>
 
@@ -303,7 +313,7 @@
 
 <h2 id="get_os_release">get_os_release</h2>
 
-<p>Get SLE release version, service pack and distribution name info from any running sles os without any dependencies It parses the info from /etc/os-release file, which can reside in any physical host or virtual machine The file can also be placed anywhere as long as it can be reached somehow by its absolute file path, which should be passed in as the second argument os_release_file, for example, &quot;/etc/os-release&quot; At the same time, connection method to the entity in which the file reside should be passed in as the first argument go_to_target, for example, &quot;ssh root at name or ip address&quot; or &quot;way to download the file&quot; For use only on locahost, no argument needs to be specified</p>
+<p>Get SLE release version, service pack, distribution name and ID_LIKE info from any running sles os without any dependencies It parses the info from /etc/os-release file, which can reside in any physical host or virtual machine The file can also be placed anywhere as long as it can be reached somehow by its absolute file path, which should be passed in as the second argument os_release_file, for example, &quot;/etc/os-release&quot; At the same time, connection method to the entity in which the file reside should be passed in as the first argument go_to_target, for example, &quot;ssh root at name or ip address&quot; or &quot;way to download the file&quot; For use only on locahost, no argument needs to be specified The 4th return value (ID_LIKE) is useful to detect e.g. sle-micro, which since the SLE 16 unified base reports ID=&quot;sles&quot; and only differentiates itself via ID_LIKE containing &quot;sle-micro&quot;/&quot;microos&quot;</p>
 
 <h2 id="check_os_release">check_os_release</h2>
 
@@ -333,7 +343,13 @@
 
 <h2 id="verify_os_version">verify_os_version</h2>
 
-<p>Returns 1 (true) if os release version matches the one passed as arguement. If no arguements are given, the function will compare the os release version in /etc/os-release file with &quot;VERSION&quot; or &quot;VARIANT&quot; var. VARIANT contains the version on SL Micro/Microos from 6.2.</p>
+<pre><code>verify_os_version([$version, [$os_release_file]]);</code></pre>
+
+<p>Make sure that the os release version matches <code>$version</code>. Compare the &quot;VERSION&quot; or &quot;VARIANT&quot; line in <code>$os_release_file</code> with <code>$version</code> and die with the PRETTY_NAME of the os release if they do not match. VARIANT contains the version on SL Micro/Microos from 6.2.</p>
+
+<p><code>$version</code> is &quot;VERSION&quot; var by default. It can also use the format of UPGRADE_PRODUCT (sles-15-sp7), which is converted to the VERSION format (15-SP7). <code>$os_release_file</code> is /etc/os-release by default.</p>
+
+<p>Returns the matching line of the os release.</p>
 
 <h2 id="is_public_cloud">is_public_cloud</h2>
 
@@ -399,9 +415,31 @@
 
 <p>Returns true if the distro has SELinux as default MAC</p>
 
+<h2 id="has_selinux">has_selinux</h2>
+
+<pre><code>has_selinux;</code></pre>
+
+<p>Returns true if the system has SELinux enabled, will use <code>SECURITY_MAC</code> variable if defined, otherwise will use <code>SELINUX</code> variable or fall back to default value.</p>
+
+<h2 id="has_yast_by_default">has_yast_by_default</h2>
+
+<p>Returns true if the distribution is expected to pull YaST via patterns_base.</p>
+
+<h2 id="has_yast">has_yast</h2>
+
+<p>Returns true if YaST is available in default installation, <code>HAS_YAST</code> will override the default.</p>
+
 <h2 id="is_agama">is_agama</h2>
 
 <p>Check if agama installation is being used</p>
+
+<h2 id="is_headless_installation">is_headless_installation</h2>
+
+<p>Check if agama headless installation is being used</p>
+
+<h2 id="is_ltss">is_ltss</h2>
+
+<p>Returns true if the system is running on LTSS (Long Term Service Support)</p>
 
 
 </body>
